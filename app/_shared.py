@@ -69,7 +69,10 @@ def _connection():
 
 @st.cache_data(ttl=600)
 def query(sql: str, params: tuple = ()) -> pd.DataFrame:
-    return _connection().execute(sql, list(params)).df()
+    # The cached connection is shared across Streamlit sessions. Keep each
+    # statement and its result on a cursor owned by this call.
+    with _connection().cursor() as cursor:
+        return cursor.execute(sql, list(params)).df()
 
 
 @st.cache_data(ttl=600)
